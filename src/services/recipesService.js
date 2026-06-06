@@ -1,5 +1,6 @@
 const {
   getAllRecipes,
+  findRecipesByUserId,
   findRecipeById,
   createRecipe,
   updateRecipe,
@@ -20,8 +21,8 @@ function toPublicRecipe(recipe, currentUserId) {
   };
 }
 
-async function listRecipes({ userId, groupId, search }) {
-  let recipes = await getAllRecipes();
+async function listRecipes({ userId, groupId, search, mine }) {
+  let recipes = mine ? await findRecipesByUserId(userId) : await getAllRecipes();
 
   if (groupId) {
     recipes = recipes.filter((recipe) => recipe.groupIds?.includes(groupId));

@@ -16,7 +16,8 @@ recipesRouter.get('/', async (req, res) => {
   const recipes = await listRecipes({
     userId: req.sessionData.user.id,
     groupId: req.query.groupId,
-    search: req.query.search
+    search: req.query.search,
+    mine: req.query.mine === 'true'
   });
 
   return res.json({ ok: true, recipes });
