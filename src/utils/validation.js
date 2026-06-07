@@ -3,6 +3,17 @@ const PASSWORD_RULES = {
   maxLength: 20
 };
 
+const RECIPE_RULES = {
+  titleMax: 20,
+  descriptionMax: 40,
+  ingredientMax: 15,
+  stepMax: 20
+};
+
+const GROUP_RULES = {
+  nameMax: 15
+};
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isValidPassword(password = '') {
@@ -90,9 +101,17 @@ function validateResetPassword({ token, newPassword, confirmPassword }) {
   return { ok: true };
 }
 
-function validateRecipe({ title, ingredients, steps }) {
+function validateRecipe({ title, description, ingredients, steps }) {
   const titleCheck = requireNonEmpty(title, 'title');
   if (!titleCheck.ok) return titleCheck;
+
+  if (String(title).trim().length > RECIPE_RULES.titleMax) {
+    return { ok: false, error: `El título no puede exceder ${RECIPE_RULES.titleMax} caracteres` };
+  }
+
+  if (description && String(description).trim().length > RECIPE_RULES.descriptionMax) {
+    return { ok: false, error: `La descripción no puede exceder ${RECIPE_RULES.descriptionMax} caracteres` };
+  }
 
   if (!hasListContent(ingredients)) {
     return { ok: false, error: 'missing_fields', field: 'ingredients' };
@@ -102,11 +121,30 @@ function validateRecipe({ title, ingredients, steps }) {
     return { ok: false, error: 'missing_fields', field: 'steps' };
   }
 
+  const items = normalizeList(ingredients);
+  const longItem = items.find((i) => i.length > RECIPE_RULES.ingredientMax);
+  if (longItem) {
+    return { ok: false, error: `Cada ingrediente debe tener máximo ${RECIPE_RULES.ingredientMax} caracteres` };
+  }
+
+  const stepList = normalizeList(steps);
+  const longStep = stepList.find((s) => s.length > RECIPE_RULES.stepMax);
+  if (longStep) {
+    return { ok: false, error: `Cada paso debe tener máximo ${RECIPE_RULES.stepMax} caracteres` };
+  }
+
   return { ok: true };
 }
 
 function validateGroupName(name) {
-  return requireNonEmpty(name, 'name');
+  const check = requireNonEmpty(name, 'name');
+  if (!check.ok) return check;
+
+  if (String(name).trim().length > GROUP_RULES.nameMax) {
+    return { ok: false, error: `El nombre del grupo no puede exceder ${GROUP_RULES.nameMax} caracteres` };
+  }
+
+  return { ok: true };
 }
 
 function validateProfileName(name) {
@@ -134,6 +172,8 @@ function normalizeList(value) {
 
 module.exports = {
   PASSWORD_RULES,
+  RECIPE_RULES,
+  GROUP_RULES,
   isValidPassword,
   isValidEmail,
   validateRegister,
